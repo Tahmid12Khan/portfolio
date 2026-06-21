@@ -12,6 +12,7 @@ export function Contact() {
         <FocusProvider>
           <RevealOnScroll>
             <GlassCard
+              popScale={1}
               className={styles.panel}
               style={{
                 background: "linear-gradient(150deg, rgba(0,64,129,0.85), #0a1320)",

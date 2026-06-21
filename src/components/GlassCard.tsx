@@ -14,8 +14,8 @@ interface GlassCardProps {
   children: ReactNode;
   className?: string;
   /**
-   * data-pop-scale equivalent. focusScale = 1 + (popScale - 1) * tiltStrength.
-   * Default 1.18; the About cards use 1.10 for a gentler pop.
+   * Focus scale = 1 + (popScale - 1) * tiltStrength. Default 1.05 (a gentle,
+   * centred grow). Wide/full-width cards pass 1 to skip scaling entirely.
    */
   popScale?: number;
   /** Element to render (default div; work cards use "article"). */
@@ -32,7 +32,7 @@ interface GlassCardProps {
 export function GlassCard({
   children,
   className,
-  popScale = 1.18,
+  popScale = 1.05,
   as = "div",
   style,
 }: GlassCardProps) {
@@ -47,8 +47,9 @@ export function GlassCard({
 
   const focusScale = 1 + (popScale - 1) * tilt;
   const popStyle = {
-    "--pop-x": `${-18 * tilt}px`,
-    "--pop-y": `${-22 * tilt}px`,
+    // No horizontal slide — the pop grows in place (centred) and lifts gently.
+    "--pop-x": "0px",
+    "--pop-y": `${-6 * tilt}px`,
     "--pop-scale": `${focusScale}`,
     ...style,
   } as CSSProperties;

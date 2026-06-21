@@ -8,10 +8,10 @@ import styles from "./About.module.css";
 export function About() {
   const { paragraphs, facts } = content.about;
   return (
-    <Section id="about" num="01" title="About" pad="90px 0 70px">
+    <Section id="about" num="01" title="About" pad="76px 0 56px">
       <div className={styles.grid}>
         <RevealOnScroll index={0}>
-          <GlassCard popScale={1.1} className={styles.bio}>
+          <GlassCard popScale={1.04} className={styles.bio}>
             {paragraphs.map((p, i) => (
               <Rich key={i} as="p" html={p} className={styles.para} />
             ))}
@@ -19,7 +19,7 @@ export function About() {
         </RevealOnScroll>
 
         <RevealOnScroll index={1}>
-          <GlassCard popScale={1.1} className={styles.facts}>
+          <GlassCard popScale={1.04} className={styles.facts}>
             <ul>
               {facts.map((f) => (
                 <li key={f.label} className={styles.fact}>

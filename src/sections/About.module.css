@@ -6,7 +6,7 @@
 }
 
 .bio {
-  padding: 30px 32px;
+  padding: 24px 26px;
 }
 .para {
   font-size: 15px;
@@ -18,7 +18,7 @@
 }
 
 .facts {
-  padding: 8px 26px;
+  padding: 4px 24px;
 }
 .fact {
   display: flex;

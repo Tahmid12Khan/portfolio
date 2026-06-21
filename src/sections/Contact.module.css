@@ -1,11 +1,11 @@
 .section {
-  padding: 60px 0 80px;
+  padding: 52px 0 64px;
   border-top: 1px solid var(--hair);
 }
 
 /* Navy panel keeps its own dark colours in both themes. */
 .panel {
-  padding: 44px;
+  padding: 32px;
   overflow: hidden;
   color: #fff;
 }

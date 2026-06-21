@@ -19,7 +19,7 @@ export function Experience() {
         {roles.map((role, i) => (
           <RevealOnScroll key={role.title} index={i} className={styles.item}>
             <span className={styles.dot} aria-hidden="true" />
-            <GlassCard className={styles.roleCard}>
+            <GlassCard popScale={1} className={styles.roleCard}>
               <div className={styles.roleHead}>
                 <h4 className={styles.roleTitle}>{role.title}</h4>
                 <span className={`mono ${styles.roleDate}`}>{role.dates}</span>
