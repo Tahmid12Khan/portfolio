@@ -1,0 +1,101 @@
+/* ============================================================
+   Design tokens — brand primitives + per-theme token sets.
+   Lifted verbatim from the design handoff. Theme is switched by
+   the data-theme attribute on <html> (see ThemeProvider).
+   ============================================================ */
+
+:root {
+  /* Brand primitives (theme-independent) */
+  --navy: #004081;
+  --cyan: #00a9dc;
+  --cyan-light: #5fd0f0;
+  --green: #57a11f;
+  --green-bright: #6caf35;
+  --ink: #0a0a0a;
+
+  /* Accent — overridden at runtime from config (Cyan default). */
+  --ac: #00a9dc;
+  --ac-soft: rgba(0, 169, 220, 0.14);
+
+  /* Layout */
+  --maxw: 1240px;
+  --pad: 32px;
+
+  /* Radii */
+  --r-pill: 999px;
+  --r-card: 22px;
+  --r-card-lg: 24px;
+  --r-group: 20px;
+  --r-tile: 12px;
+
+  /* Motion / easing */
+  --ease-reveal: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-pop-in: cubic-bezier(0.34, 1.45, 0.5, 1);
+  --ease-pop-out: cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* ---------------- Dark theme (default) ---------------- */
+:root[data-theme="dark"] {
+  --bg: #060d18;
+  --scrim-rgb: 6, 13, 24;
+  --text: #f4f8fc;
+  --text2: #a9bbce;
+  --text3: #8499ad;
+
+  --card-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012));
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 26px 54px -32px rgba(0, 0, 0, 0.85);
+
+  --hair: rgba(255, 255, 255, 0.08);
+  --chip-bg: rgba(255, 255, 255, 0.05);
+  --chip-border: rgba(255, 255, 255, 0.1);
+  --badge-bg: rgba(6, 13, 24, 0.42);
+  --btn-border: rgba(255, 255, 255, 0.18);
+
+  --tag-bg: rgba(0, 169, 220, 0.08);
+  --tag-border: rgba(0, 169, 220, 0.2);
+  --tag-text: #bcd6e6;
+
+  --h1-glow: 0 0 60px rgba(0, 169, 220, 0.2);
+
+  /* Focus-on-hover pop shadow */
+  --focus-shadow: 0 70px 130px -26px rgba(0, 0, 0, 0.72), 0 0 75px -8px var(--ac-soft);
+
+  /* Nav scroll state */
+  --nav-bg: rgba(7, 14, 26, 0.82);
+
+  /* Ambient background layer opacity (dimmed in light) */
+  --ambient-opacity: 1;
+}
+
+/* ---------------- Light theme ---------------- */
+:root[data-theme="light"] {
+  --bg: #eaeef3;
+  --scrim-rgb: 234, 238, 243;
+  --text: #0b1f35;
+  --text2: #42566b;
+  --text3: #74849a;
+
+  --card-bg: #ffffff;
+  --card-border: #e0e4e8;
+  --card-shadow: 0 1px 3px rgba(0, 64, 129, 0.07), 0 18px 40px -24px rgba(0, 64, 129, 0.22);
+
+  --hair: #e0e4e8;
+  --chip-bg: #f1f4f8;
+  --chip-border: #e0e4e8;
+  --badge-bg: rgba(255, 255, 255, 0.7);
+  --btn-border: rgba(0, 64, 129, 0.28);
+
+  --tag-bg: rgba(0, 169, 220, 0.1);
+  --tag-border: rgba(0, 169, 220, 0.3);
+  --tag-text: #0a5e7e;
+
+  --h1-glow: none;
+
+  --focus-shadow: 0 40px 90px -30px rgba(0, 64, 129, 0.35), 0 0 60px -10px var(--ac-soft);
+
+  --nav-bg: rgba(245, 247, 250, 0.82);
+
+  --ambient-opacity: 0.45;
+}

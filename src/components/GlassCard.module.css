@@ -1,0 +1,35 @@
+.card {
+  position: relative;
+  height: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  border-radius: var(--r-card);
+  /* Rest / pop-out transition (springy out). */
+  transition: transform 0.55s var(--ease-pop-out), box-shadow 0.55s ease,
+    border-color 0.35s ease, opacity 0.4s ease, filter 0.4s ease;
+  will-change: transform;
+}
+
+.focused {
+  z-index: 6;
+  border-color: var(--ac);
+  box-shadow: var(--focus-shadow);
+  transform: translateX(var(--pop-x)) translateY(var(--pop-y)) scale(var(--pop-scale));
+  /* Pop-in transition (springy overshoot). */
+  transition: transform 0.5s var(--ease-pop-in), box-shadow 0.5s ease,
+    border-color 0.35s ease;
+}
+
+.dimmed {
+  opacity: 0.4;
+  transform: scale(0.975);
+  filter: saturate(0.7);
+  transition: transform 0.45s ease, opacity 0.4s ease, filter 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

@@ -1,0 +1,76 @@
+.group {
+  margin-top: 40px;
+}
+.group:first-of-type {
+  margin-top: 0;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.slash {
+  color: var(--ac);
+  font-size: 13px;
+}
+.cat {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text2);
+  white-space: nowrap;
+}
+.rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--hair), transparent);
+}
+
+.groupNote {
+  margin: -6px 0 18px;
+  font-size: 13px;
+  color: var(--text3);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.card {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+.cardTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.cardDesc {
+  flex: 1;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text2);
+}
+.tags {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 860px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}

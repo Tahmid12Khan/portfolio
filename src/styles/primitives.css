@@ -1,0 +1,137 @@
+/* ============================================================
+   Shared primitive classes reused across components:
+   buttons, tags, chips, labels, text helpers.
+   ============================================================ */
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.muted {
+  color: var(--text2);
+}
+
+/* Inline emphasis used inside RichText content. */
+.hl {
+  color: var(--ac);
+}
+.hl-green {
+  color: var(--green-bright);
+}
+strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Uppercase mono label (eyebrows, spec labels, stack categories). */
+.label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.label--accent {
+  color: var(--ac);
+}
+
+/* ---------------- Buttons ---------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  border-radius: var(--r-pill);
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1.5px solid transparent;
+  white-space: nowrap;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn--primary {
+  background: var(--ac);
+  color: #060d18;
+  box-shadow: 0 12px 32px -14px var(--ac);
+}
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px -14px var(--ac);
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: var(--btn-border);
+  color: var(--text);
+}
+.btn--ghost:hover {
+  border-color: var(--ac);
+  color: var(--ac);
+}
+
+.btn--sm {
+  padding: 10px 18px;
+  font-size: 13.5px;
+}
+
+/* ---------------- Tags (work project chips, mono) ---------------- */
+.tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--tag-bg);
+  border: 1px solid var(--tag-border);
+  color: var(--tag-text);
+  white-space: nowrap;
+}
+
+/* ---------------- Chips (stack items) ---------------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  padding: 7px 13px;
+  border-radius: var(--r-pill);
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  color: var(--text2);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease;
+}
+.chip:hover {
+  border-color: var(--ac);
+  color: var(--text);
+  background: var(--ac-soft);
+  transform: translateY(-2px);
+}
+
+/* ---------------- Pulsing status dot ---------------- */
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 12px var(--green);
+  animation: status-pulse 2.4s ease-in-out infinite;
+}
+@keyframes status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot {
+    animation: none;
+  }
+  .btn {
+    transition: none;
+  }
+}

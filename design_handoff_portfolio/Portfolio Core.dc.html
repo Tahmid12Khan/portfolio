@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://rsms.me/">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{ margin:0; background:#060d18; }
+  @keyframes pf-pulse{ 0%,100%{ opacity:.5; } 50%{ opacity:.9; } }
+  @keyframes pf-down{ 0%,100%{ transform:translateY(0); opacity:.5; } 50%{ transform:translateY(8px); opacity:1; } }
+  ::selection{ background:rgba(0,169,220,0.3); color:#fff; }
+</style>
+</helmet>
+<div id="pf-root" data-theme="dark" style="--ac:#00A9DC; --ac-soft:rgba(0,169,220,0.14); --bg:#060d18; --scrim-rgb:6,13,24; --text:#f4f8fc; --text2:#a9bbce; --text3:#8499ad; --card-bg:linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.012)); --card-border:rgba(255,255,255,0.1); --card-shadow:0 1px 0 rgba(255,255,255,0.06) inset, 0 26px 54px -32px rgba(0,0,0,0.85); --hair:rgba(255,255,255,0.08); --chip-bg:rgba(255,255,255,0.05); --chip-border:rgba(255,255,255,0.1); --badge-bg:rgba(6,13,24,0.42); --btn-border:rgba(255,255,255,0.18); --tag-bg:rgba(0,169,220,0.08); --tag-border:rgba(0,169,220,0.2); --tag-text:#bcd6e6; --h1-glow:0 0 60px rgba(0,169,220,0.2); position:relative; min-height:100vh; background:var(--bg); color:var(--text); font-family:'InterVariable','Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; transition:background .45s ease, color .45s ease;">
+
+  <!-- scroll progress -->
+  <div id="pf-progress" aria-hidden="true" style="position:fixed; top:0; left:0; height:2px; width:0%; z-index:60; background:linear-gradient(90deg, var(--ac,#00A9DC), #57A11F); box-shadow:0 0 12px var(--ac-soft,rgba(0,169,220,0.14));"></div>
+
+  <!-- ambient background (behind non-hero sections) -->
+  <div id="pf-ambient" aria-hidden="true" style="position:fixed; inset:0; z-index:0; pointer-events:none; transition:opacity .45s ease;">
+    <div style="position:absolute; inset:0; background:
+       radial-gradient(1100px 600px at 78% -8%, rgba(0,169,220,0.16), transparent 60%),
+       radial-gradient(900px 700px at 8% 12%, rgba(0,64,129,0.30), transparent 55%),
+       radial-gradient(800px 800px at 60% 110%, rgba(87,161,31,0.10), transparent 60%);"></div>
+    <div style="position:absolute; inset:0; opacity:0.5;
+       background-image:linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+       background-size:64px 64px; mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 78%); -webkit-mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 78%);"></div>
+  </div>
+
+  <!-- NAV -->
+  <nav id="pf-nav" style="position:fixed; top:0; left:0; right:0; z-index:50; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid transparent; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease;">
+    <div style="max-width:1240px; margin:0 auto; padding:16px 32px; display:flex; align-items:center; gap:24px;">
+      <a href="#top" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); font-family:'JetBrains Mono',monospace; font-weight:600; font-size:15px; letter-spacing:-0.01em;">
+        <span style="display:inline-flex; gap:4px;">
+          <span style="width:7px; height:7px; border-radius:2px; background:#57A11F;"></span>
+          <span style="width:7px; height:7px; border-radius:2px; background:var(--ac,#00A9DC);"></span>
+          <span style="width:7px; height:7px; border-radius:2px; background:#4D7AAA;"></span>
+        </span>
+        <span style="color:var(--ac,#00A9DC);">~/</span>tahmid.khan
+      </a>
+      <div style="flex:1; display:flex; justify-content:center; gap:6px;">
+        <sc-for list="{{ navLinks }}" as="link" hint-placeholder-count="6">
+          <a href="{{ link.href }}" style="text-decoration:none; color:var(--text3); font-size:13.5px; font-weight:500; padding:8px 14px; border-radius:999px; transition:color .2s ease, background .2s ease;" style-hover="color:var(--text); background:var(--chip-bg);">{{ link.label }}</a>
+        </sc-for>
+      </div>
+      <button id="pf-theme-btn" type="button" aria-label="Toggle light / dark" style="border:1px solid var(--btn-border); background:transparent; color:var(--text); cursor:pointer; width:38px; height:38px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-size:15px; transition:border-color .2s ease, color .2s ease, transform .2s ease;" style-hover="border-color:var(--ac,#00A9DC); color:var(--ac,#00A9DC); transform:rotate(18deg);">{{ themeIcon }}</button>
+      <a href="https://tahmid12khan.github.io/portfolio/assets/cv.pdf" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:#060d18; background:var(--ac,#00A9DC); padding:10px 18px; border-radius:999px; transition:transform .2s ease, box-shadow .2s ease; box-shadow:0 8px 24px -10px rgba(0,169,220,0.7);" style-hover="transform:translateY(-2px); box-shadow:0 12px 30px -10px rgba(0,169,220,0.9);">Download CV ↓</a>
+    </div>
+  </nav>
+
+  <!-- HERO (interactive 3D core) -->
+  <header id="top" style="position:relative; min-height:100vh; overflow:hidden; z-index:1;">
+    <canvas id="pf-canvas3d" style="position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0;"></canvas>
+    <div aria-hidden="true" style="position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(90deg, rgba(var(--scrim-rgb),0.94) 0%, rgba(var(--scrim-rgb),0.7) 40%, rgba(var(--scrim-rgb),0.0) 68%);"></div>
+    <div aria-hidden="true" style="position:absolute; inset:0; z-index:1; pointer-events:none; background:radial-gradient(120% 95% at 50% 50%, transparent 50%, rgba(var(--scrim-rgb),0.72) 100%);"></div>
+    <section id="pf-hero" style="position:relative; z-index:2; min-height:100vh; max-width:1240px; margin:0 auto; padding:120px 32px 90px; display:flex; flex-direction:column; justify-content:center; pointer-events:none;">
+      <div style="max-width:660px; pointer-events:auto;">
+        <div data-reveal style="display:inline-flex; align-items:center; gap:10px; padding:7px 14px 7px 12px; border:1px solid var(--card-border); border-radius:999px; background:var(--badge-bg); backdrop-filter:blur(6px); font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text2); margin-bottom:28px;">
+          <span style="width:8px; height:8px; border-radius:999px; background:#57A11F; box-shadow:0 0 12px #57A11F; animation:pf-pulse 2.4s ease-in-out infinite;"></span>
+          Dhaka, BD · open to staff / principal backend roles
+        </div>
+        <h1 data-reveal style="margin:0 0 8px; font-size:clamp(44px,6vw,78px); line-height:1.0; font-weight:700; letter-spacing:-0.038em; color:var(--text); text-shadow:var(--h1-glow);">
+          Tahmidur<br>Rahman Khan
+        </h1>
+        <p data-reveal style="margin:0 0 26px; font-size:clamp(17px,2.1vw,23px); font-weight:600; letter-spacing:-0.01em; color:var(--ac,#00A9DC);">
+          Staff Software Engineer — Backend Platforms &amp; Distributed Systems
+        </p>
+        <p data-reveal style="margin:0 0 36px; max-width:52ch; font-size:16.5px; line-height:1.65; color:var(--text2);">
+          I architect and modernize large-scale backend platforms — event-driven systems, Kubernetes, and cloud-native services on AWS — for a Norwegian media group. I turn legacy monoliths into resilient, observable, high-throughput platforms, and I set the engineering standards teams build on.
+        </p>
+        <div data-reveal style="display:flex; flex-wrap:wrap; gap:14px; margin-bottom:44px;">
+          <a href="mailto:tahmidkhan37@gmail.com" style="text-decoration:none; display:inline-flex; align-items:center; gap:9px; font-size:14px; font-weight:600; color:#060d18; background:var(--ac,#00A9DC); padding:13px 22px; border-radius:999px; transition:transform .2s ease, box-shadow .2s ease; box-shadow:0 10px 30px -12px rgba(0,169,220,0.8);" style-hover="transform:translateY(-2px); box-shadow:0 16px 36px -12px rgba(0,169,220,1);">Email me</a>
+          <a href="https://www.linkedin.com/in/tahmid-khan" style="text-decoration:none; display:inline-flex; align-items:center; gap:9px; font-size:14px; font-weight:600; color:var(--text); background:transparent; padding:13px 22px; border:1.5px solid var(--btn-border); border-radius:999px; transition:border-color .2s ease, color .2s ease;" style-hover="border-color:var(--ac,#00A9DC); color:var(--ac,#00A9DC);">LinkedIn</a>
+          <a href="https://github.com/Tahmid12Khan" style="text-decoration:none; display:inline-flex; align-items:center; gap:9px; font-size:14px; font-weight:600; color:var(--text); background:transparent; padding:13px 22px; border:1.5px solid var(--btn-border); border-radius:999px; transition:border-color .2s ease, color .2s ease;" style-hover="border-color:var(--ac,#00A9DC); color:var(--ac,#00A9DC);">GitHub</a>
+        </div>
+        <div data-reveal style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; max-width:560px; border-top:1px solid var(--card-border); padding-top:26px;">
+          <sc-for list="{{ heroStats }}" as="s" hint-placeholder-count="4">
+            <div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:clamp(22px,2.6vw,30px); font-weight:700; color:var(--text); letter-spacing:-0.02em; font-variant-numeric:tabular-nums;">{{ s.n }}</div>
+              <div style="font-size:11.5px; line-height:1.35; color:var(--text3); margin-top:4px;">{{ s.l }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+    <div aria-hidden="true" style="position:absolute; bottom:26px; left:50%; transform:translateX(-50%); z-index:3; display:flex; flex-direction:column; align-items:center; gap:6px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--text3); pointer-events:none;">
+      scroll
+      <span style="animation:pf-down 1.8s ease-in-out infinite;">↓</span>
+    </div>
+  </header>
+
+  <main style="position:relative; z-index:1; max-width:1240px; margin:0 auto; padding:0 32px;">
+
+    <!-- ABOUT -->
+    <section id="about" style="padding:90px 0 70px; border-top:1px solid var(--hair);">
+      <div data-reveal style="display:flex; align-items:center; gap:14px; margin-bottom:38px;">
+        <span style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ac,#00A9DC);">01</span>
+        <h2 style="margin:0; font-size:clamp(28px,3.4vw,40px); font-weight:700; letter-spacing:-0.025em; color:var(--text);">About</h2>
+      </div>
+      <div style="display:grid; grid-template-columns:1.45fr 1fr; gap:56px; align-items:start;">
+        <div data-reveal data-tilt data-pop-scale="1.10" style="font-size:16.5px; line-height:1.75; color:var(--text2); display:flex; flex-direction:column; gap:18px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:24px; padding:30px 32px; backdrop-filter:blur(10px); box-shadow:var(--card-shadow);">
+          <p style="margin:0;">Staff Software Engineer with <strong style="color:var(--text); font-weight:600;">7+ years</strong> building large-scale backend platforms and distributed systems for <strong style="color:var(--text); font-weight:600;">DN Media Group</strong> through <strong style="color:var(--text); font-weight:600;">Cefalo</strong>. I specialize in Java / Spring ecosystems, event-driven architecture, Kubernetes platforms, and cloud-native modernization on AWS.</p>
+          <p style="margin:0;">I've led platform-wide migrations to <strong style="color:var(--text); font-weight:600;">Java 25 / Spring Boot 4</strong>, architected an organization-wide API gateway, replaced a third-party consent SaaS with an in-house platform, and pushed high-traffic system performance up by <strong style="color:var(--ac,#00A9DC); font-weight:600;">10×</strong>. I'm happiest where architecture, performance, and reliability meet.</p>
+          <p style="margin:0;">My problem-solving foundation comes from competitive programming — an ICPC regional finalist and Codeforces <strong style="color:#57A11F; font-weight:600;">Candidate Master</strong>. These days I also drive adoption of AI-assisted engineering across teams.</p>
+        </div>
+        <div data-reveal data-tilt data-pop-scale="1.10" style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:24px; padding:8px 26px; backdrop-filter:blur(10px); box-shadow:var(--card-shadow);">
+          <sc-for list="{{ aboutSpecs }}" as="row" hint-placeholder-count="6">
+            <div style="display:flex; justify-content:space-between; gap:18px; padding:15px 0; border-bottom:1px solid var(--hair);">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase; color:var(--ac,#00A9DC); white-space:nowrap;">{{ row.k }}</span>
+              <span style="font-size:13.5px; color:var(--text2); text-align:right;">{{ row.v }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section id="impact" style="padding:70px 0;">
+      <div data-reveal style="display:flex; align-items:center; gap:14px; margin-bottom:38px;">
+        <span style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ac,#00A9DC);">02</span>
+        <h2 style="margin:0; font-size:clamp(28px,3.4vw,40px); font-weight:700; letter-spacing:-0.025em; color:var(--text);">Impact by the numbers</h2>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:18px;">
+        <sc-for list="{{ impactCards }}" as="c" hint-placeholder-count="8">
+          <div data-reveal data-tilt style="position:relative; grid-column:span {{ c.cols }}; min-height:{{ c.minh }}; display:flex; flex-direction:column; justify-content:space-between; background:var(--card-bg); border:1px solid var(--card-border); border-radius:22px; padding:24px; overflow:hidden; backdrop-filter:blur(10px); box-shadow:var(--card-shadow);">
+            <div aria-hidden="true" style="position:absolute; top:-40px; right:-30px; width:140px; height:140px; border-radius:999px; background:{{ c.glow }}; filter:blur(40px); opacity:0.5;"></div>
+            <div style="position:relative; font-family:'JetBrains Mono',monospace; font-weight:700; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; color:{{ c.color }}; font-size:{{ c.size }}; line-height:1;">{{ c.n }}</div>
+            <div style="position:relative; margin-top:14px; font-size:13.5px; line-height:1.5; color:var(--text2);">{{ c.t }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience" style="padding:70px 0;">
+      <div data-reveal style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+        <span style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ac,#00A9DC);">03</span>
+        <h2 style="margin:0; font-size:clamp(28px,3.4vw,40px); font-weight:700; letter-spacing:-0.025em; color:var(--text);">Experience</h2>
+      </div>
+      <div data-reveal style="margin-bottom:40px; max-width:70ch;">
+        <h3 style="margin:0 0 6px; font-size:19px; font-weight:600; color:var(--text);">Cefalo — engineering for DN Media Group (Norway)</h3>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--ac,#00A9DC); margin-bottom:12px;">Jan 2019 — Present · Dhaka, Bangladesh · Hybrid</div>
+        <p style="margin:0; font-size:15px; line-height:1.7; color:var(--text2);">DN Media Group is a Norwegian media conglomerate (Dagens Næringsliv, TradeWinds, Intrafish, Upstream, Recharge and more). I build and run the backend platforms behind its subscription, identity, content-delivery and analytics systems.</p>
+      </div>
+      <div style="position:relative; padding-left:32px;">
+        <div aria-hidden="true" style="position:absolute; left:5px; top:8px; bottom:8px; width:2px; background:linear-gradient(180deg, var(--ac,#00A9DC), rgba(0,169,220,0.05));"></div>
+        <sc-for list="{{ roles }}" as="r" hint-placeholder-count="3">
+          <div data-reveal style="position:relative; margin-bottom:22px;">
+            <div aria-hidden="true" style="position:absolute; left:-32px; top:26px; width:12px; height:12px; border-radius:999px; background:var(--bg); border:2px solid var(--ac,#00A9DC); box-shadow:0 0 14px rgba(0,169,220,0.6);"></div>
+            <div data-tilt style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:22px; padding:24px 26px; backdrop-filter:blur(10px); box-shadow:var(--card-shadow);">
+              <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:14px;">
+                <h4 style="margin:0; font-size:18px; font-weight:700; color:var(--text); letter-spacing:-0.01em;">{{ r.title }}</h4>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ac,#00A9DC);">{{ r.dates }}</span>
+              </div>
+              <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:11px;">
+                <sc-for list="{{ r.bullets }}" as="b" hint-placeholder-count="4">
+                  <li style="position:relative; padding-left:20px; font-size:14.5px; line-height:1.6; color:var(--text2);">
+                    <span aria-hidden="true" style="position:absolute; left:0; top:9px; width:6px; height:6px; border-radius:2px; background:var(--ac,#00A9DC);"></span>{{ b }}
+                  </li>
+                </sc-for>
+              </ul>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- LEADERSHIP -->
+    <section id="leadership" style="padding:70px 0;">
+      <div data-reveal style="display:flex; align-items:center; gap:14px; margin-bottom:38px;">
+        <span style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ac,#00A9DC);">04</span>
+        <h2 style="margin:0; font-size:clamp(28px,3.4vw,40px); font-weight:700; letter-spacing:-0.025em; color:var(--text);">Leadership &amp; influence</h2>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:18px;">
+        <sc-for list="{{ leadership }}" as="l" hint-placeholder-count="6">
+          <div data-reveal data-tilt style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:22px; padding:24px; backdrop-filter:blur(10px); box-shadow:var(--card-shadow);">
+            <div style="width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:var(--ac-soft,rgba(0,169,220,0.14)); border:1px solid rgba(0,169,220,0.25); margin-bottom:16px; font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--ac,#00A9DC); font-size:15px;">{{ l.tag }}</div>
+            <h4 style="margin:0 0 8px; font-size:16px; font-weight:600; color:var(--text);">{{ l.title }}</h4>
+            <p style="margin:0; font-size:13.5px; line-height:1.6; color:var(--text2);">{{ l.body }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- WORK -->
+    <section id="work" style="padding:70px 0;">
+      <div data-reveal style="display:flex; align-items:center; gap:14px; margin-bottom:10px;">
+        <span style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ac,#00A9DC);">05</span>
+        <h2 style="margin:0; font-size:clamp(28px,3.4vw,40px); font-weight:700; letter-spacing:-0.025em; color:var(--text);">Selected work</h2>
+      </div>
+      <p data-reveal style="margin:0 0 40px; font-size:14.5px; color:var(--text3);">Project names are withheld; each card describes what the system does, the role I played, and the outcome.</p>
+      <sc-for list="{{ workGroups }}" as="g" hint-placeholder-count="6">
+        <div style="margin-bottom:40px;">
+          <div data-reveal style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
+            <span style="font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--ac,#00A9DC);">//</span>
+            <h3 style="margin:0; font-size:14px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:var(--text2);">{{ g.cat }}</h3>
+            <span style="flex:1; height:1px; background:linear-gradient(90deg, var(--card-border), transparent);"></span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:18px;">
+            <sc-for list="{{ g.items }}" as="w" hint-placeholder-count="3">
+              <div data-reveal data-tilt style="display:flex; flex-direction:column; background:var(--card-bg); border:1px solid var(--card-border); border-radius:22px; padding:24px; backdrop-filter:blur(10px); box-shadow:var(--card-shadow);">
+                <h4 style="margin:0 0 12px; font-size:16px; font-weight:600; line-height:1.35; color:var(--text);">{{ w.title }}</h4>
+                <p style="margin:0 0 18px; flex:1; font-size:13.5px; line-height:1.62; color:var(--text2);">{{ w.desc }}</p>
+                <div style="display:flex; flex-wrap:wrap; gap:7px;">
+                  <sc-for list="{{ w.tags }}" as="t" hint-placeholder-count="4">
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--tag-text); padding:4px 10px; border-radius:999px; background:var(--tag-bg); border:1px solid var(--tag-border);">{{ t }}</span>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+
+    <!-- STACK -->
+    <section id="stack" style="padding:70px 0;">
+      <div data-reveal style="display:flex; align-items:center; gap:14px; margin-bottom:38px;">
+        <span style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ac,#00A9DC);">06</span>
+        <h2 style="margin:0; font-size:clamp(28px,3.4vw,40px); font-weight:700; letter-spacing:-0.025em; color:var(--text);">Tech stack</h2>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:18px;">
+        <sc-for list="{{ stackGroups }}" as="sg" hint-placeholder-count="8">
+          <div data-reveal style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:20px; padding:22px 24px;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ac,#00A9DC); margin-bottom:14px;">{{ sg.cat }}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <sc-for list="{{ sg.items }}" as="it" hint-placeholder-count="5">
+                <span style="font-size:13px; color:var(--text2); padding:7px 13px; border-radius:999px; background:var(--chip-bg); border:1px solid var(--chip-border); transition:border-color .2s ease, color .2s ease, background .2s ease, transform .2s ease;" style-hover="border-color:var(--ac,#00A9DC); color:var(--text); background:var(--ac-soft,rgba(0,169,220,0.14)); transform:translateY(-2px);">{{ it }}</span>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section id="education" style="padding:70px 0;">
+      <div data-reveal style="display:flex; align-items:center; gap:14px; margin-bottom:38px;">
+        <span style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ac,#00A9DC);">07</span>
+        <h2 style="margin:0; font-size:clamp(28px,3.4vw,40px); font-weight:700; letter-spacing:-0.025em; color:var(--text);">Education &amp; achievements</h2>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:18px;">
+        <div data-reveal data-tilt style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:22px; padding:24px; backdrop-filter:blur(10px); box-shadow:var(--card-shadow);">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ac,#00A9DC); margin-bottom:14px;">Education</div>
+          <h4 style="margin:0 0 4px; font-size:16px; font-weight:600; color:var(--text);">B.Sc. in Software Engineering</h4>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text3); margin-bottom:10px;">2016 — 2019</div>
+          <p style="margin:0; font-size:13.5px; line-height:1.6; color:var(--text2);">University of Dhaka · CGPA <strong style="color:#57A11F; font-weight:600;">3.86 / 4.00</strong></p>
+        </div>
+        <div data-reveal data-tilt style="background:var(--card-bg); border:1px solid var(--card-border); border-radius:22px; padding:24px; backdrop-filter:blur(10px); box-shadow:var(--card-shadow);">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ac,#00A9DC); margin-bottom:14px;">Certifications</div>
+          <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px;">
+            <sc-for list="{{ certs }}" as="c" hint-placeholder-count="3">
+              <li style="position:relative; padding-left:18px; font-size:13.5px; line-height:1.55; color:var(--text2);"><span aria-hidden="true" style="position:absolute; left:0; top:8px; width:5px; height:5px; border-radius:2px; background:var(--ac,#00A9DC);"></span>{{ c }}</li>
+            </sc-for>
+          </ul>
+        </div>
+        <div data-reveal data-tilt style="background:linear-gradient(160deg, rgba(87,161,31,0.12), rgba(87,161,31,0.02)); border:1px solid rgba(87,161,31,0.25); border-radius:22px; padding:24px; backdrop-filter:blur(10px); box-shadow:var(--card-shadow);">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; color:#6CAF35; margin-bottom:14px;">Competitive programming</div>
+          <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px;">
+            <sc-for list="{{ cp }}" as="c" hint-placeholder-count="4">
+              <li style="position:relative; padding-left:18px; font-size:13.5px; line-height:1.55; color:var(--text2);"><span aria-hidden="true" style="position:absolute; left:0; top:8px; width:5px; height:5px; border-radius:2px; background:#6CAF35;"></span>{{ c }}</li>
+            </sc-for>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" style="padding:60px 0 80px;">
+      <div data-reveal data-tilt style="position:relative; overflow:hidden; border-radius:24px; border:1px solid rgba(0,169,220,0.25); background:linear-gradient(150deg, rgba(0,64,129,0.85), #0a1320); padding:44px 44px; box-shadow:0 30px 70px -38px rgba(0,0,0,0.9);">
+        <div aria-hidden="true" style="position:absolute; top:-70px; right:-50px; width:220px; height:220px; border-radius:999px; background:radial-gradient(circle, rgba(0,169,220,0.32), transparent 65%); filter:blur(18px);"></div>
+        <div aria-hidden="true" style="position:absolute; inset:0; opacity:0.4; background-image:linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size:48px 48px; mask-image:radial-gradient(circle at 80% 0%, #000, transparent 70%); -webkit-mask-image:radial-gradient(circle at 80% 0%, #000, transparent 70%);"></div>
+        <div style="position:relative; max-width:600px;">
+          <span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#5fd0f0;">08</span>
+          <h2 style="margin:10px 0 12px; font-size:clamp(24px,3vw,34px); font-weight:700; letter-spacing:-0.02em; line-height:1.1; color:#f8fbfe;">Let's build something resilient.</h2>
+          <p style="margin:0 0 26px; font-size:15px; line-height:1.6; color:#bcd0e2;">Open to staff / principal backend &amp; platform roles. The fastest way to reach me is email.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:14px;">
+            <a href="mailto:tahmidkhan37@gmail.com" style="text-decoration:none; display:inline-flex; align-items:center; gap:9px; font-size:14.5px; font-weight:600; color:#06223a; background:#5fd0f0; padding:14px 24px; border-radius:999px; transition:transform .2s ease, box-shadow .2s ease; box-shadow:0 12px 32px -12px rgba(0,169,220,0.9);" style-hover="transform:translateY(-2px); box-shadow:0 18px 40px -12px rgba(0,169,220,1);">tahmidkhan37@gmail.com</a>
+            <a href="https://www.linkedin.com/in/tahmid-khan" style="text-decoration:none; display:inline-flex; align-items:center; font-size:14.5px; font-weight:600; color:#e7eef6; padding:14px 24px; border:1.5px solid rgba(255,255,255,0.22); border-radius:999px; transition:border-color .2s ease, color .2s ease;" style-hover="border-color:#fff; color:#fff;">LinkedIn</a>
+            <a href="https://github.com/Tahmid12Khan" style="text-decoration:none; display:inline-flex; align-items:center; font-size:14.5px; font-weight:600; color:#e7eef6; padding:14px 24px; border:1.5px solid rgba(255,255,255,0.22); border-radius:999px; transition:border-color .2s ease, color .2s ease;" style-hover="border-color:#fff; color:#fff;">GitHub</a>
+            <a href="https://tahmid12khan.github.io/portfolio/assets/cv.pdf" style="text-decoration:none; display:inline-flex; align-items:center; font-size:14.5px; font-weight:600; color:#e7eef6; padding:14px 24px; border:1.5px solid rgba(255,255,255,0.22); border-radius:999px; transition:border-color .2s ease, color .2s ease;" style-hover="border-color:#fff; color:#fff;">Download CV ↓</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="position:relative; z-index:1; border-top:1px solid var(--hair);">
+    <div style="max-width:1240px; margin:0 auto; padding:28px 32px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+      <div style="display:flex; align-items:center; gap:10px; font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--text3);">
+        <span style="display:inline-flex; gap:4px;">
+          <span style="width:6px; height:6px; border-radius:2px; background:#57A11F;"></span>
+          <span style="width:6px; height:6px; border-radius:2px; background:var(--ac,#00A9DC);"></span>
+          <span style="width:6px; height:6px; border-radius:2px; background:#4D7AAA;"></span>
+        </span>
+        © Tahmidur Rahman Khan
+      </div>
+      <div style="font-size:12.5px; color:var(--text3);">WebGL · Three.js · move your cursor to orbit</div>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1240},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Dark&quot;,&quot;Light&quot;],&quot;default&quot;:&quot;Dark&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Cyan&quot;,&quot;Green&quot;,&quot;Violet&quot;],&quot;default&quot;:&quot;Cyan&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;motion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;tiltStrength&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:1,&quot;min&quot;:0,&quot;max&quot;:1.6,&quot;step&quot;:0.1,&quot;tsType&quot;:&quot;number&quot;}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { theme: (props && props.theme === 'Light') ? 'light' : 'dark' };
+  }
+
+  renderVals() {
+    return {
+      themeIcon: this.state.theme === 'dark' ? '☀' : '☾',
+      navLinks: [
+        { label: 'About', href: '#about' },
+        { label: 'Impact', href: '#impact' },
+        { label: 'Experience', href: '#experience' },
+        { label: 'Leadership', href: '#leadership' },
+        { label: 'Work', href: '#work' },
+        { label: 'Stack', href: '#stack' },
+        { label: 'Contact', href: '#contact' },
+      ],
+      heroStats: [
+        { n: '10×', l: 'p99 latency cut' },
+        { n: '7+ yrs', l: 'backend platforms' },
+        { n: '30+', l: 'microservices' },
+        { n: '~15k', l: 'tx/min peak' },
+      ],
+      aboutSpecs: [
+        { k: 'role', v: 'Staff Software Engineer' },
+        { k: 'focus', v: 'Distributed systems · platform eng' },
+        { k: 'cloud', v: 'AWS (EKS, Lambda, SQS, EventBridge)' },
+        { k: 'langs', v: 'Java · Python · TypeScript' },
+        { k: 'based', v: 'Dhaka, BD · hybrid / remote' },
+        { k: 'spoken', v: 'English (fluent) · Bengali' },
+      ],
+      impactCards: [
+        { n: '10×', t: 'Content-delivery API p99 300 ms → 30 ms, ~50% less compute', cols: 2, minh: '188px', size: '64px', color: '#6CAF35', glow: 'rgba(87,161,31,0.5)' },
+        { n: '~15k/min', t: 'Transactions sustained at peak on the editorial delivery platform', cols: 2, minh: '188px', size: '48px', color: 'var(--text)', glow: 'rgba(0,169,220,0.45)' },
+        { n: '500→30ms', t: 'Consent-check latency after replacing a third-party SaaS', cols: 1, minh: '160px', size: '30px', color: 'var(--ac,#00A9DC)', glow: 'rgba(0,169,220,0.4)' },
+        { n: '30+', t: 'Microservices migrated to AWS EKS & right-sized', cols: 1, minh: '160px', size: '44px', color: 'var(--text)', glow: 'rgba(0,64,129,0.6)' },
+        { n: '~20%', t: 'AWS spend reduced via resource right-sizing', cols: 1, minh: '160px', size: '44px', color: '#6CAF35', glow: 'rgba(87,161,31,0.4)' },
+        { n: '6+', t: 'Custom API-gateway plugins; onboarding cut days → hours', cols: 1, minh: '160px', size: '44px', color: 'var(--text)', glow: 'rgba(0,169,220,0.35)' },
+        { n: '20+', t: 'Services on a reusable CI/CD library & 20+ alerts as code', cols: 2, minh: '150px', size: '44px', color: 'var(--text)', glow: 'rgba(0,64,129,0.5)' },
+        { n: '13+', t: 'Services wired with end-to-end distributed tracing', cols: 2, minh: '150px', size: '44px', color: 'var(--ac,#00A9DC)', glow: 'rgba(0,169,220,0.4)' },
+      ],
+      roles: [
+        { title: 'Staff Software Engineer', dates: 'Jan 2025 — Present', bullets: [
+          'Architected an organization-wide API gateway — standardized authentication, authorization, rate limiting and caching fronting ~20 microservices; new-API onboarding cut from days to hours.',
+          'Led Java 25 / Spring Boot 4 modernization of the content-delivery platform; tuned Redis, caching and GC to take p99 latency from 300 ms → 30 ms (10×) at ~15k tx/min with ~50% less compute.',
+          'Replaced a third-party consent SaaS with an in-house GDPR consent platform — consent-check latency 500 ms → 30 ms, with a zero-downtime migration of millions of records.',
+          'Authored an org-standard Java service template with machine-enforced architecture and quality gates, adopted as the baseline for new services.',
+          'Drove AI-assisted engineering adoption and acted as technical mentor across cross-functional teams.',
+        ] },
+        { title: 'Senior Software Engineer', dates: 'Jan 2022 — Dec 2024', bullets: [
+          'Re-architected the subscription stack into microservices (Spring Boot, Django, Vue, Express); served as primary technical liaison with Oslo stakeholders.',
+          'Replaced synchronous user-data sync with an asynchronous event-driven pipeline (SQS, EventBridge, Lambda, RabbitMQ), eliminating timeout and retry bugs.',
+          'Migrated 30+ services to AWS EKS with autoscaling and reduced AWS spend ~20% through resource right-sizing.',
+          'Authored the organization\u2019s reusable CI/CD library, standardizing pipelines across 20+ services; integrated OpenTelemetry tracing across 13+ services.',
+        ] },
+        { title: 'Software Engineer · Associate · Trainee', dates: 'Jan 2019 — Dec 2021', bullets: [
+          'Built subscription-stack microservices and authored Helm charts for the EKS migration.',
+          'Modernized legacy Spring / Java 7 → Spring Boot 2 / Java 11, reducing code size and improving quality.',
+          'Built an RSS 2.0 feed system and newsletter-distribution APIs powering editorial distribution.',
+          'Set up Jenkins / OpenShift automated testing pipelines, cutting manual QA.',
+        ] },
+      ],
+      leadership: [
+        { tag: '◆', title: 'Platform ownership', body: 'Sole or primary owner of organization-wide systems other teams build on: the API gateway (~20 services), the enforced Java service template, shared auth / subscription SDKs, and the event & analytics data-contract registry.' },
+        { tag: '↑', title: 'Modernization leadership', body: 'Led the Java 25 / Spring Boot 4 migration program and the on-prem / OpenShift → AWS cloud migrations across the service fleet — coordinating cutovers without downtime.' },
+        { tag: '§', title: 'Standards & mentoring', body: 'Set engineering standards — architecture rules, CI/CD, observability, security — codified so humans and AI agents can\u2019t bypass them. Mentors junior and mid-level engineers and has led multiple teams.' },
+        { tag: '↔', title: 'Stakeholder liaison', body: 'Primary technical point-of-contact with Oslo-based product and management stakeholders, translating business goals into platform architecture.' },
+        { tag: '∗', title: 'AI-adoption coach', body: 'Drives adoption of agentic / AI-assisted engineering across teams — applying it to large-scale migrations, code modernization, contract verification and onboarding.' },
+        { tag: '∑', title: 'Early leadership', body: 'At University of Dhaka: organized departmental programming contests (×2), trained juniors in algorithms & data structures, and managed project teams of 4 to 32 members.' },
+      ],
+      workGroups: [
+        { cat: 'Platform & edge', items: [
+          { title: 'Organization-wide API gateway platform', desc: 'Centralized edge auth, authorization, rate limiting, caching and observability fronting ~20 microservices. Built 6+ custom plugins — Sentinel-aware distributed rate limiting, bot protection, CORS hardening, resolvers, cache-control — with a full unit / integration / load test pyramid.', tags: ['Kong', 'Lua', 'Redis Sentinel', 'OpenTelemetry', 'k6'] },
+          { title: 'Org-standard Java service template', desc: 'The reusable scaffold every new JVM service is generated from, with machine-enforced standards (architecture-layering tests, formatting, commit gates), a virtual-thread HTTP client, structured logging and RFC 7807 errors — so the whole org starts from a hardened baseline.', tags: ['Java 25', 'Spring Boot 4', 'Gradle 9', 'ArchUnit'] },
+          { title: 'Edge reverse-proxy & CDN migration', desc: 'Moved subscription, order-flow and editorial traffic from on-prem to AWS across 8+ publications with zero-downtime cutovers, and consolidated three legacy image services onto a managed CDN image optimizer — ending recurring traffic-scaling incidents.', tags: ['Varnish VCL', 'Fastly', 'AWS'] },
+        ] },
+        { cat: 'Performance & modernization', items: [
+          { title: 'High-traffic content-delivery API', desc: 'Led the Java 25 / Spring Boot 4 / Jackson 3 migration and tuned the hot path (Redis access, cache TTLs, GC). Result: p99 latency 300 ms → 30 ms (10×), ~50% less compute, sustaining ~15k transactions/minute at peak.', tags: ['Java 25', 'Spring Boot 4', 'Redis', 'Fastly'] },
+          { title: 'In-house GDPR consent platform', desc: 'Replaced a third-party consent SaaS dependency: chunked stream-based backfill of millions of consent records with throttling, async deletion via RabbitMQ, and JPA-audited soft-delete for right-to-erasure. Result: consent-check 500 ms → 30 ms, zero downtime.', tags: ['Spring Boot 4', 'RabbitMQ', 'JPA', 'GDPR'] },
+        ] },
+        { cat: 'Identity & subscription', items: [
+          { title: 'Identity & access management service', desc: 'SSO, login / session / refresh and cross-system user provisioning (incl. a SCIM 2.0 design) with a RabbitMQ event pipeline across 10 lifecycle events, serving 7+ publications. Owned and hardened over 5+ years — including a production memory-leak fix.', tags: ['Java 21', 'Spring Boot 3.5', 'Spring Security', 'RabbitMQ'] },
+          { title: 'Multi-tenant subscription portals & checkout', desc: 'Many publication brands served from single codebases: self-service account & billing, B2B corporate seat management, and multi-step checkout across several payment rails — with OpenTelemetry tracing and Redis caching on AWS EKS.', tags: ['Django 5', 'Vue 3', 'Redis', 'AWS EKS'] },
+          { title: 'Org-wide auth / subscription client SDK', desc: 'A contract-stable, semver-disciplined library consumed by every frontend. Standardized resilient HTTP (idempotent retry, trace-id propagation, secret-redacting logging) and hardened cross-origin behavior by default.', tags: ['Node 22', 'axios', 'Jest'] },
+        ] },
+        { cat: 'Event-driven & data', items: [
+          { title: 'Event-driven integration pipelines', desc: 'Async user-sync and idempotent product-sync across 8+ publications using an SQS + DLQ backpressure pattern and RabbitMQ topologies — plus retrofitting tracing and GDPR deletion into a decade-old Spring monolith without interruption.', tags: ['RabbitMQ', 'AWS SQS', 'EventBridge', 'Lambda'] },
+          { title: 'Event & analytics data-contract registry', desc: 'Authored the organization\u2019s versioned JSON-Schema contracts governing analytics events and inter-service messages, with a backward-compatibility policy and an LLM-backed contract verifier — consumed downstream by the data platform (warehouse / dbt / dashboards).', tags: ['JSON Schema', 'Python', 'CI gates'] },
+        ] },
+        { cat: 'Observability & infrastructure', items: [
+          { title: 'Observability-as-code', desc: '20+ alerts, custom dashboards and severity-routed alerting defined as code in Elastic Cloud, plus OpenTelemetry distributed tracing across 13+ services — turning previously blind systems into measurable ones.', tags: ['TypeScript', 'Elastic', 'OpenTelemetry'] },
+          { title: 'GitOps & CI/CD standardization', desc: 'Authored a reusable CI/CD library used across 20+ services, onboarded 15+ GitOps applications, and right-sized CPU / memory across 30+ EKS services — removing pipeline drift and reclaiming capacity (~20% cost).', tags: ['GitHub Actions', 'ArgoCD', 'Kubernetes'] },
+        ] },
+        { cat: 'R&D & side projects', items: [
+          { title: 'AI-powered applicant tracking system', desc: 'Built end-to-end as sole backend author: async vector store + OpenAI embeddings, schema extraction, weighted scoring, a RabbitMQ pipeline, PII redaction, and Terraform-provisioned infrastructure.', tags: ['FastAPI', 'ChromaDB', 'OpenAI', 'Terraform'] },
+          { title: 'Hybrid + RAG search service', desc: 'Semantic search with Reciprocal Rank Fusion over an editorial corpus, plus a retrieval-augmented-generation endpoint with streaming LLM responses.', tags: ['Spring Boot', 'Elasticsearch', 'OpenAI'] },
+          { title: 'Request-time edge rule engine', desc: 'A visual decision-graph platform with a high-throughput proxy that gates and transforms live HTTP responses (paywalls, content truncation) at a sub-30 ms overhead budget, with a hard fail-open guarantee. Written in Rust.', tags: ['Rust', 'axum', 'PostgreSQL', 'React Flow'] },
+        ] },
+      ],
+      stackGroups: [
+        { cat: 'languages', items: ['Java', 'Python', 'TypeScript', 'JavaScript', 'SQL', 'Lua', 'C++'] },
+        { cat: 'backend', items: ['Spring Boot', 'Spring Data JPA', 'Django', 'Node / Express', 'FastAPI'] },
+        { cat: 'cloud & platform', items: ['AWS (EKS, Lambda, SQS, EventBridge, API GW, RDS, S3)', 'Kubernetes', 'OpenShift', 'Docker', 'Terraform', 'ArgoCD'] },
+        { cat: 'gateway & edge', items: ['Kong (Lua plugins)', 'Fastly', 'Varnish', 'Redis (Sentinel)'] },
+        { cat: 'event-driven', items: ['RabbitMQ', 'AWS SQS', 'EventBridge', 'Virtual threads'] },
+        { cat: 'observability', items: ['OpenTelemetry', 'Elastic / Kibana', 'Logback / MDC'] },
+        { cat: 'data & search', items: ['MySQL', 'PostgreSQL', 'Elasticsearch', 'OpenSearch', 'Redis'] },
+        { cat: 'ci/cd & frontend', items: ['GitHub Actions', 'Jenkins', 'Vue / Nuxt 3', 'AI: Claude Code, Cursor, Copilot'] },
+      ],
+      certs: [
+        'AWS Cloud Quest: Cloud Practitioner',
+        'HackerRank — Problem Solving (Advanced), REST API (Intermediate)',
+        'LinkedIn — Microservices Design Patterns, Kubernetes, Advanced Python & SQL',
+      ],
+      cp: [
+        '16th ICPC Asia Dhaka Regional 2018–19 (onsite, team DU_Retribution)',
+        'CM Codeforces — Candidate Master (max rating 1935)',
+        '1873 CodeChef — max rating',
+        '∑ Set original contest problems · judged & coached contestants',
+      ],
+    };
+  }
+
+  componentDidMount() {
+    const root = document.getElementById('pf-root');
+    if (!root) return;
+    const motion = this.props.motion !== false;
+    const strength = (this.props.tiltStrength == null ? 1 : this.props.tiltStrength);
+
+    // accent override
+    const ac = { Cyan: '#00A9DC', Green: '#57A11F', Violet: '#8b6df0' }[this.props.accent];
+    if (ac) {
+      root.style.setProperty('--ac', ac);
+      const rgb = ac === '#57A11F' ? '87,161,31' : ac === '#8b6df0' ? '139,109,240' : '0,169,220';
+      root.style.setProperty('--ac-soft', 'rgba(' + rgb + ',0.14)');
+    }
+
+    // theme toggle
+    const btn = document.getElementById('pf-theme-btn');
+    if (btn) btn.addEventListener('click', () => this.setState({ theme: this.state.theme === 'dark' ? 'light' : 'dark' }));
+    this._applyTheme(this.state.theme);
+
+    // ---- interactive 3D core scene ----
+    this._mouse = { x: 0, y: 0 };
+    this._onMove3d = (e) => {
+      this._mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      this._mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener('mousemove', this._onMove3d, { passive: true });
+    if (motion) this._waitThree(0);
+
+    // scroll reveal
+    if (motion) {
+      const reveal = (el) => { el.style.opacity = '1'; el.style.transform = 'none'; };
+      const inView = (el, m) => {
+        const r = el.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        return r.top < vh * (m || 1.05) && r.bottom > -40;
+      };
+      const els = Array.prototype.slice.call(root.querySelectorAll('[data-reveal]'));
+      els.forEach((el, i) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(26px)';
+        el.style.transition = 'opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1)';
+        el.style.transitionDelay = ((i % 5) * 50) + 'ms';
+      });
+      if (els[0]) void els[0].offsetWidth;
+      let io = null;
+      if ('IntersectionObserver' in window) {
+        io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } });
+        }, { threshold: 0.06, rootMargin: '0px 0px -4% 0px' });
+        els.forEach((el) => io.observe(el));
+      }
+      // reveal whatever is on (or near) screen — preserves the scroll-reveal for below-fold
+      const pass = () => els.forEach((el) => {
+        if (parseFloat(getComputedStyle(el).opacity) >= 0.99) return;
+        if (inView(el)) { if (io) io.unobserve(el); reveal(el); }
+      });
+      requestAnimationFrame(() => { pass(); requestAnimationFrame(pass); });
+      setTimeout(pass, 80);
+      setTimeout(pass, 350);
+      // scroll fallback in case IntersectionObserver doesn't fire in this embedding
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (ticking) return; ticking = true;
+        requestAnimationFrame(() => { ticking = false; pass(); });
+      }, { passive: true });
+      // finalize only ON-SCREEN elements if a CSS transition stalls (don't force below-fold)
+      const finalize = () => els.forEach((el) => {
+        if (inView(el, 1.0) && parseFloat(getComputedStyle(el).opacity) < 0.99) { el.style.transition = 'none'; reveal(el); }
+      });
+      setTimeout(finalize, 1200);
+      setTimeout(finalize, 2800);
+    }
+
+    // ---- focus-on-hover: slide left, scale up, 3D tilt; dim the rest of the section ----
+    if (motion) {
+      // transitions are (re)applied inside the handlers so the pop always animates,
+      // even if the reveal-finalize fallback had cleared an element's transition.
+      const HOVER_TR = 'transform .5s cubic-bezier(.34,1.45,.5,1), box-shadow .5s ease, border-color .35s ease';
+      const REST_TR = 'transform .55s cubic-bezier(.2,.8,.3,1), box-shadow .45s ease, border-color .35s ease, opacity .4s ease, filter .4s ease';
+      const DIM_TR = 'transform .45s ease, opacity .4s ease, filter .4s ease';
+      root.querySelectorAll('[data-tilt]').forEach((card) => {
+        const override = parseFloat(card.getAttribute('data-pop-scale'));
+        const focusScale = override ? (1 + (override - 1) * strength) : (1 + 0.18 * strength);
+        const slide = (18 * strength).toFixed(1);
+        const lift = (22 * strength).toFixed(1);
+        card.addEventListener('mouseenter', () => {
+          card.style.transition = HOVER_TR;
+          card.style.zIndex = '6';
+          // flat, facing the viewer head-on — popped up large for focus
+          card.style.transform = 'translateX(-' + slide + 'px) translateY(-' + lift + 'px) scale(' + focusScale.toFixed(3) + ')';
+          card.style.borderColor = 'var(--ac,#00A9DC)';
+          card.style.boxShadow = '0 70px 130px -26px rgba(0,0,0,0.72), 0 0 75px -8px var(--ac-soft,rgba(0,169,220,0.14))';
+          const sec = card.closest('section');
+          if (sec) sec.querySelectorAll('[data-tilt]').forEach((o) => {
+            if (o !== card) { o.style.transition = DIM_TR; o.style.opacity = '0.4'; o.style.transform = 'scale(0.975)'; o.style.filter = 'saturate(0.7)'; }
+          });
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transition = REST_TR;
+          card.style.zIndex = '';
+          card.style.transform = 'none';
+          card.style.borderColor = '';
+          card.style.boxShadow = '';
+          const sec = card.closest('section');
+          if (sec) sec.querySelectorAll('[data-tilt]').forEach((o) => {
+            o.style.transition = DIM_TR; o.style.opacity = ''; o.style.transform = 'none'; o.style.filter = '';
+          });
+        });
+      });
+    }
+
+    // nav scroll state + scroll progress
+    const nav = document.getElementById('pf-nav');
+    const prog = document.getElementById('pf-progress');
+    this._navState = () => {
+      const light = (this._appliedTheme || 'dark') === 'light';
+      const scrolled = window.scrollY > 40;
+      if (nav) {
+        if (scrolled) {
+          nav.style.background = light ? 'rgba(245,247,250,0.82)' : 'rgba(7,14,26,0.82)';
+          nav.style.borderBottomColor = light ? '#E0E4E8' : 'rgba(255,255,255,0.08)';
+          nav.style.boxShadow = '0 10px 36px -18px rgba(0,0,0,' + (light ? '0.18' : '0.85') + ')';
+        } else {
+          nav.style.background = 'transparent';
+          nav.style.borderBottomColor = 'transparent';
+          nav.style.boxShadow = 'none';
+        }
+      }
+    };
+    const onScroll = () => {
+      this._navState();
+      if (prog) {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        prog.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  componentDidUpdate() {
+    if (this._appliedTheme !== this.state.theme) this._applyTheme(this.state.theme);
+  }
+
+  componentWillUnmount() {
+    this._stopped = true;
+    if (this._onMove3d) window.removeEventListener('mousemove', this._onMove3d);
+    if (this._onResize3d) window.removeEventListener('resize', this._onResize3d);
+    if (this._raf) cancelAnimationFrame(this._raf);
+  }
+
+  _themeVars(theme) {
+    if (theme === 'light') return {
+      '--bg': '#EAEEF3', '--scrim-rgb': '234,238,243',
+      '--text': '#0B1F35', '--text2': '#42566B', '--text3': '#74849A',
+      '--card-bg': '#FFFFFF', '--card-border': '#E0E4E8',
+      '--card-shadow': '0 1px 3px rgba(0,64,129,0.07), 0 18px 40px -24px rgba(0,64,129,0.22)',
+      '--hair': '#E0E4E8', '--chip-bg': '#F1F4F8', '--chip-border': '#E0E4E8',
+      '--badge-bg': 'rgba(255,255,255,0.7)', '--btn-border': 'rgba(0,64,129,0.28)',
+      '--tag-bg': 'rgba(0,169,220,0.1)', '--tag-border': 'rgba(0,169,220,0.3)', '--tag-text': '#0A5E7E',
+      '--h1-glow': 'none',
+    };
+    return {
+      '--bg': '#060d18', '--scrim-rgb': '6,13,24',
+      '--text': '#f4f8fc', '--text2': '#a9bbce', '--text3': '#8499ad',
+      '--card-bg': 'linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.012))',
+      '--card-border': 'rgba(255,255,255,0.1)',
+      '--card-shadow': '0 1px 0 rgba(255,255,255,0.06) inset, 0 26px 54px -32px rgba(0,0,0,0.85)',
+      '--hair': 'rgba(255,255,255,0.08)', '--chip-bg': 'rgba(255,255,255,0.05)', '--chip-border': 'rgba(255,255,255,0.1)',
+      '--badge-bg': 'rgba(6,13,24,0.42)', '--btn-border': 'rgba(255,255,255,0.18)',
+      '--tag-bg': 'rgba(0,169,220,0.08)', '--tag-border': 'rgba(0,169,220,0.2)', '--tag-text': '#bcd6e6',
+      '--h1-glow': '0 0 60px rgba(0,169,220,0.2)',
+    };
+  }
+
+  _applyTheme(theme) {
+    const root = document.getElementById('pf-root');
+    if (!root) return;
+    const v = this._themeVars(theme);
+    for (const k in v) root.style.setProperty(k, v[k]);
+    root.dataset.theme = theme;
+    this._appliedTheme = theme;
+    const amb = document.getElementById('pf-ambient');
+    if (amb) amb.style.opacity = theme === 'light' ? '0.45' : '1';
+    if (this._navState) this._navState();
+    this._applyCrystal(theme);
+  }
+
+  _accentHex() {
+    return { Cyan: 0x00A9DC, Green: 0x57A11F, Violet: 0x8b6df0 }[this.props.accent] || 0x00A9DC;
+  }
+
+  _waitThree(n) {
+    if (this._stopped) return;
+    if (window.THREE) { this._initCore(); return; }
+    if (n > 120) return;
+    setTimeout(() => this._waitThree(n + 1), 50);
+  }
+
+  _dotTexture() {
+    const THREE = window.THREE;
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.3, 'rgba(255,255,255,0.85)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+
+  _applyCrystal(theme) {
+    const c = this._crystal;
+    if (!c) return;
+    const THREE = window.THREE;
+    const ac = this._accentHex();
+    const blend = theme === 'light' ? THREE.NormalBlending : THREE.AdditiveBlending;
+    if (theme === 'light') {
+      c.renderer.setClearColor(0xEAEEF3, 1); c.scene.fog.color.setHex(0xEAEEF3);
+      c.core.material.color.setHex(0x004081); c.core.material.opacity = 0.85;
+      c.inner.material.color.setHex(0x00A9DC); c.inner.material.opacity = 0.07;
+      c.outer.material.color.setHex(0x57A11F); c.outer.material.opacity = 0.32;
+      c.dust.material.color.setHex(0x2A6FAE); c.dust.material.opacity = 0.9;
+    } else {
+      c.renderer.setClearColor(0x060d18, 1); c.scene.fog.color.setHex(0x060d18);
+      c.core.material.color.setHex(ac); c.core.material.opacity = 0.5;
+      c.inner.material.color.setHex(0x004081); c.inner.material.opacity = 0.18;
+      c.outer.material.color.setHex(0x57A11F); c.outer.material.opacity = 0.14;
+      c.dust.material.color.setHex(ac); c.dust.material.opacity = 1;
+    }
+    [c.core, c.inner, c.outer, c.dust].forEach((o) => { o.material.blending = blend; o.material.needsUpdate = true; });
+  }
+
+  _initCore() {
+    const canvas = document.getElementById('pf-canvas3d');
+    if (!canvas) return;
+    const THREE = window.THREE;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x060d18, 0.011);
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
+    camera.position.set(0, 0, 74);
+
+    const group = new THREE.Group();
+    const core = new THREE.LineSegments(
+      new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(20, 1)),
+      new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5, depthWrite: false })
+    );
+    group.add(core);
+    const inner = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(13, 0),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.18, depthWrite: false })
+    );
+    group.add(inner);
+    const outer = new THREE.LineSegments(
+      new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(30, 1)),
+      new THREE.LineBasicMaterial({ transparent: true, opacity: 0.14, depthWrite: false })
+    );
+    group.add(outer);
+
+    const tex = this._dotTexture();
+    const N = 280;
+    const pos = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      const u = Math.random(), v = Math.random();
+      const th = 2 * Math.PI * u, ph = Math.acos(2 * v - 1);
+      const r = 24 + Math.random() * 16;
+      pos[i*3] = r * Math.sin(ph) * Math.cos(th);
+      pos[i*3+1] = r * Math.sin(ph) * Math.sin(th);
+      pos[i*3+2] = r * Math.cos(ph);
+    }
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const dust = new THREE.Points(pg, new THREE.PointsMaterial({ size: 1.7, map: tex, transparent: true, depthWrite: false }));
+    group.add(dust);
+    scene.add(group);
+
+    this._crystal = { renderer, scene, core, inner, outer, dust };
+    this._applyCrystal(this.state.theme);
+
+    const resize = () => {
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    this._onResize3d = resize;
+    window.addEventListener('resize', resize);
+    resize();
+
+    const loop = () => {
+      if (this._stopped) return;
+      group.rotation.y += 0.0016;
+      group.rotation.x += 0.0006;
+      outer.rotation.y -= 0.004;
+      outer.rotation.x += 0.001;
+      const mx = this._mouse.x, my = this._mouse.y;
+      camera.position.x += (mx * 22 - camera.position.x) * 0.045;
+      camera.position.y += (-my * 15 - camera.position.y) * 0.045;
+      camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+      this._raf = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+}
+</script>
+</body>
+</html>
