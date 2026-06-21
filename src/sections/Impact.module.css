@@ -4,6 +4,12 @@
   gap: 18px;
 }
 
+/* Span driven by a CSS var so the 1-col breakpoint can reset it — an inline
+   grid-column would beat the media query and force a broken implicit column. */
+.cell {
+  grid-column: span var(--span, 1);
+}
+
 .card {
   padding: 20px;
   display: flex;
@@ -48,9 +54,13 @@
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  /* span 2 fills the 2-col row; span 1 takes one — both valid here. */
 }
 @media (max-width: 520px) {
   .grid {
     grid-template-columns: 1fr;
+  }
+  .cell {
+    grid-column: auto;
   }
 }
